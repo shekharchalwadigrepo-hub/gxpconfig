@@ -181,7 +181,7 @@ export_certificate <- function(config, dir = "gxpconfig", study_id = NULL) {
   json_path <- file.path(dir, paste0(config$config_id, ".json"))
   md_path   <- file.path(dir, paste0(config$config_id, ".md"))
 
-  jsonlite::write_json(config, json_path, pretty = TRUE, auto_unbox = TRUE)
+  jsonlite::write_json(unclass(config), json_path, pretty = TRUE, auto_unbox = TRUE)
 
   md <- c(
     "---",
