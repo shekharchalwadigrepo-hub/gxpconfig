@@ -1,0 +1,128 @@
+---
+title: "Full examples for gxpconfig"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Full examples for gxpconfig}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+# Full examples covering main scenarios
+
+```{r setup}
+library(gxpconfig)
+```
+
+## Scenario 1: Basic configuration snapshot and certificate
+
+```{r}
+cfg1 <- capture_config(
+  provider = "ellmer",
+  model = "claude-3-5-sonnet",
+  temperature = 0,
+  seed = 42,
+  project = "STUDY-001",
+  notes = "Exploratory review of ADSL derivations only"
+)
+
+print(cfg1)
+
+paths <- export_certificate(
+  cfg1,
+  dir = tempdir(),
+  study_id = "STUDY-001"
+)
+
+cat("Certificate files:\n")
+cat("  JSON: ", paths$json, "\n")
+cat("  Markdown: ", paths$markdown, "\n")
+```
+
+## Scenario 2: Checking recommended (safe) settings
+
+```{r}
+# Safe configuration
+safe_check <- enforce_safe_settings(
+  temperature = 0,
+  seed = 42,
+  enforce = TRUE
+)
+print(safe_check)
+
+# Unsafe configuration (will warn if enforce = TRUE)
+unsafe_check <- enforce_safe_settings(
+  temperature = 0.7,
+  seed = NULL,
+  enforce = FALSE
+)
+print(unsafe_check)
+```
+
+## Scenario 3: Comparing two configurations
+
+```{r}
+cfg_a <- capture_config(
+  provider = "ellmer",
+  model = "claude-3-5-sonnet",
+  temperature = 0,
+  seed = 42,
+  project = "STUDY-001"
+)
+
+cfg_b <- capture_config(
+  provider = "ellmer",
+  model = "claude-3-5-sonnet",
+  temperature = 0,
+  seed = 42,
+  project = "STUDY-001"
+)
+
+cfg_c <- capture_config(
+  provider = "ellmer",
+  model = "gpt-4o",
+  temperature = 0.3,
+  seed = 99,
+  project = "STUDY-002"
+)
+
+# Identical
+compare_configs(cfg_a, cfg_b)
+
+# Different
+compare_configs(cfg_a, cfg_c)
+```
+
+## Scenario 4: Configuration with system prompt hash
+
+```{r}
+cfg_prompt <- capture_config(
+  provider = "local",
+  model = "llama3.1",
+  temperature = 0,
+  seed = 1,
+  system_prompt = "You are a careful clinical programming assistant. Prefer conservative derivations.",
+  project = "CSR-support",
+  notes = "System prompt locked for supporting analyses"
+)
+
+print(cfg_prompt)
+export_certificate(cfg_prompt, dir = tempdir(), study_id = "CSR-2026")
+```
+
+## Scenario 5: Environment inspection
+
+```{r}
+cfg_env <- capture_config(
+  provider = "ellmer",
+  model = "test-model",
+  project = "env-demo"
+)
+
+str(cfg_env$environment, max.level = 2)
+```
+
+All certificates are written as both JSON (machine-readable) and Markdown (human-readable) so they can be archived with the analysis.

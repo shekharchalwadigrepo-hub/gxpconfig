@@ -1,0 +1,29 @@
+Package: gxpconfig
+Title: Configuration Locking and Evidence Certificates for LLM Use in R
+Version: 0.1.0
+Authors@R: 
+    person("Shekhar Eranna", "Chalwadi", email = "skrchalwadicg@gmail.com", role = c("aut", "cre"))
+Description: Provides tools to snapshot, lock, and certify LLM configurations
+    and R environments for regulated (GxP) work. Generates human-readable and
+    machine-readable configuration certificates that can be archived with
+    analyses. Complements packages such as auditllm and clinChat.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.2
+Imports:
+    cli,
+    digest,
+    glue,
+    jsonlite,
+    rlang
+Suggests:
+    renv,
+    auditllm,
+    testthat (>= 3.0.0),
+    knitr,
+    rmarkdown
+Config/testthat/edition: 3
+VignetteBuilder: knitr
+URL: https://github.com/shekharchalwadigrepo-hub/gxpconfig
+BugReports: https://github.com/shekharchalwadigrepo-hub/gxpconfig/issues

@@ -1,0 +1,56 @@
+---
+title: "Getting started with gxpconfig"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Getting started with gxpconfig}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+# Introduction
+
+`gxpconfig` helps you lock and document the AI (LLM) settings you used so you can prove them later.
+
+```{r setup}
+library(gxpconfig)
+```
+
+## What is temperature?
+
+Temperature controls how random the AI is:
+
+- **0** = most predictable and repeatable (recommended for serious work)
+- **0.7** = some variety
+- **1.0+** = more creative / random
+
+In regulated work we usually record temperature = 0.
+
+## Simple example
+
+```{r}
+cfg <- capture_config(
+  provider = "ellmer",
+  model = "claude-3-5-sonnet",
+  temperature = 0,
+  seed = 42,
+  project = "My Study",
+  notes = "Used for reviewing derivations"
+)
+
+print(cfg)
+
+# Check if settings are safe
+enforce_safe_settings(cfg$temperature, cfg$seed, enforce = TRUE)
+
+# Create certificate
+paths <- export_certificate(cfg, dir = tempdir(), study_id = "STUDY-001")
+cat("Certificate written to:", paths$markdown, "\n")
+```
+
+## Environment information
+
+The certificate also records your R version and important package versions so the environment is documented.
